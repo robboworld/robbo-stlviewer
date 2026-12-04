@@ -33,7 +33,7 @@ function SettingsPanel({ texts, settings, onChange }) {
         type="range"
         min="0"
         max="1"
-        step="0.05"
+        step="0.01"
         value={settings[key]}
         onChange={event => set(key, Number(event.target.value))}
       />

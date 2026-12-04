@@ -12,17 +12,22 @@ import { useDropzone } from 'react-dropzone';
 import { Vector3 } from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
 
+const isStl = file => /\.stl$/i.test(file.name);
+
 function FilePicker({ texts, onLoad }) {
   const [state, setState] = useState('idle'); // idle | opening | error
 
   const onDrop = useCallback(
     (accepted, rejected) => {
-      if (rejected.length || !accepted.length) {
+      // Several files dropped at once are all "rejected" (multiple: false); open the
+      // first STL among them, as the Koa version did.
+      const file = accepted.concat(rejected.map(r => r.file)).find(isStl);
+      if (!file) {
         setState('error');
         return;
       }
       setState('opening');
-      const url = URL.createObjectURL(accepted[0]);
+      const url = URL.createObjectURL(file);
       const fail = () => {
         URL.revokeObjectURL(url);
         setState('error');
@@ -45,20 +50,25 @@ function FilePicker({ texts, onLoad }) {
     [onLoad],
   );
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: '.stl', multiple: false, disabled: state === 'opening' });
+  // No `accept` filter: phone file pickers map it to file types, and STL is unknown to
+  // many of them, which can make the learner's model impossible to pick. The name is
+  // checked in onDrop instead.
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, multiple: false, disabled: state === 'opening' });
 
   const className = ['robbo-stl__drop', isDragActive && 'robbo-stl__drop--active'].filter(Boolean).join(' ');
 
   return (
-    <div {...getRootProps({ className })}>
-      <input {...getInputProps()} />
-      <p className="robbo-stl__drop-title">{state === 'opening' ? texts.opening : texts.dropTitle}</p>
-      {state === 'error' && (
-        <p className="robbo-stl__error" role="alert">
-          {texts.openError}
-        </p>
-      )}
-      <p className="robbo-stl__drop-hint">{texts.dropHint}</p>
+    <div className="robbo-stl__stage">
+      <div {...getRootProps({ className })}>
+        <input {...getInputProps()} />
+        <p className="robbo-stl__drop-title">{state === 'opening' ? texts.opening : texts.dropTitle}</p>
+        {state === 'error' && (
+          <p className="robbo-stl__error" role="alert">
+            {texts.openError}
+          </p>
+        )}
+        <p className="robbo-stl__drop-hint">{texts.dropHint}</p>
+      </div>
     </div>
   );
 }

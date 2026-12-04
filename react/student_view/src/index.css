@@ -18,6 +18,15 @@
   --robbo-stl-radius: 8px;
   --robbo-stl-control: 44px;
 
+  width: 100%;
+  color: var(--robbo-stl-paper);
+  font: inherit;
+  line-height: 1.4;
+}
+
+/* The dark area with the drop zone or the model; settings may go under it (.robbo-stl__below). */
+
+.robbo-stl .robbo-stl__stage {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -26,9 +35,6 @@
   overflow: hidden;
   border-radius: var(--robbo-stl-radius);
   background: radial-gradient(circle, #2a2a2a 0%, #62636a 100%);
-  color: var(--robbo-stl-paper);
-  font: inherit;
-  line-height: 1.4;
 }
 
 .robbo-stl *,
@@ -113,25 +119,18 @@
   display: block;
 }
 
-/* Buttons and settings float over the view; the gaps between them stay draggable. */
-
-.robbo-stl .robbo-stl__overlay {
-  position: absolute;
-  top: var(--robbo-stl-gap);
-  left: var(--robbo-stl-gap);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  max-width: calc(100% - var(--robbo-stl-gap) * 2);
-  max-height: calc(100% - var(--robbo-stl-gap) * 2);
-  pointer-events: none;
-}
+/* Buttons float over the view; the gaps between them still turn the model. */
 
 .robbo-stl .robbo-stl__toolbar {
+  position: absolute;
+  top: var(--robbo-stl-gap);
+  right: var(--robbo-stl-gap);
+  left: var(--robbo-stl-gap);
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  pointer-events: none;
 }
 
 .robbo-stl .robbo-stl__button {
@@ -174,19 +173,73 @@
   transform: translateY(1px);
 }
 
+/*
+ * Settings: a card over the model on a wide stage, dragged by its header
+ * (FloatingPanel.js); under the model on a narrow one (Viewer.js, FLOAT_MIN_WIDTH).
+ */
+
+.robbo-stl .robbo-stl__float,
+.robbo-stl .robbo-stl__below {
+  border-radius: var(--robbo-stl-radius);
+  background: var(--robbo-stl-paper);
+  color: var(--robbo-stl-ink);
+}
+
+.robbo-stl .robbo-stl__float {
+  position: absolute;
+  /* Under the toolbar, at the right edge. */
+  top: calc(var(--robbo-stl-gap) + var(--robbo-stl-control) + 8px);
+  right: var(--robbo-stl-gap);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-height: calc(100% - var(--robbo-stl-control) - 8px - var(--robbo-stl-gap) * 2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.robbo-stl .robbo-stl__float-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  font-size: 0.875em;
+  font-weight: 700;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.robbo-stl .robbo-stl__float-head:active {
+  cursor: grabbing;
+}
+
+.robbo-stl .robbo-stl__grip {
+  flex: none;
+  width: 10px;
+  height: 15px;
+  background-image: radial-gradient(circle, var(--robbo-stl-muted) 1.5px, transparent 2px);
+  background-size: 5px 5px;
+}
+
+.robbo-stl .robbo-stl__float .robbo-stl__settings {
+  min-height: 0;
+  overflow: auto;
+}
+
+.robbo-stl .robbo-stl__below {
+  margin-top: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
 .robbo-stl .robbo-stl__settings {
   display: grid;
   gap: 8px;
-  width: min(300px, 100%);
-  min-height: 0;
   margin: 0;
   padding: var(--robbo-stl-gap) 16px;
-  overflow: auto;
-  border-radius: var(--robbo-stl-radius);
-  background: var(--robbo-stl-paper);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  color: var(--robbo-stl-ink);
-  pointer-events: auto;
 }
 
 .robbo-stl .robbo-stl__field {
