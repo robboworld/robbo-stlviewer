@@ -1,0 +1,21 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#robbo-stl-app,
+.robbo-stl-app {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.robbo-stl-app {
+    min-height: 700px;
+}
+
+canvas:focus {
+    outline: none;
+}
