@@ -1,0 +1,19 @@
+Robbo STL viewer XBlock
+=======================
+
+An Open edX XBlock (https://openedx.org): the learner opens a 3D model in STL
+format from their own computer and turns it on the course page.
+
+  Copyright (C) 2020-2026 Robbo <https://robbo.ru>
+
+Licensed under the GNU Affero General Public License v3.0-only. See the LICENSE
+file in this directory for the full license text.
+
+The learner view bundles third-party libraries under their own permissive
+licenses (React, three.js, react-three-fiber, drei, react-dropzone and their
+dependencies; MIT and Zlib). The notices that ship with the bundle are in
+stl_viewer/public/stl-viewer.js.LICENSE.txt; the full list is in
+react/student_view/package-lock.json.
+
+For corresponding source matching a deployed Robbo learning instance, see the
+offer published with that service (for example https://skill.robbo.ru).

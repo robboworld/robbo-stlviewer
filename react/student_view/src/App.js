@@ -1,39 +1,26 @@
-import React, { useCallback, useState } from 'react';
-import File from './bus/file';
-import STLViewer from './bus/STLViewer';
-import { Button } from 'react-bootstrap';
+/**
+ * Copyright (C) 2020-2026 Robbo <https://robbo.ru>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Part of the Robbo STL viewer XBlock. See NOTICE at repository root.
+ */
+import React, { useCallback, useEffect, useState } from 'react';
+import PropTypes from 'prop-types';
+import FilePicker from './components/FilePicker';
+import Viewer from './components/Viewer';
 
-const initialState = {
-  isViewAddFile: true,
-  file: null,
-  cameraZPosition: 0,
-  color: 'transparent',
-};
+function App({ texts }) {
+  const [model, setModel] = useState(null);
 
-function App() {
-  const [state, setState] = useState(initialState);
+  // The model lives in a blob: URL; free it when the learner picks another file.
+  useEffect(() => () => model && URL.revokeObjectURL(model.url), [model]);
 
-  const getBufferGeometry = useCallback((file, cameraZPosition) => {
-    setState(prevState => ({ ...prevState, isViewAddFile: false, file, cameraZPosition }));
-  }, []);
+  const reset = useCallback(() => setModel(null), []);
 
-  return (
-    <div className="robbo-stl-app" style={{ background: 'radial-gradient(circle, rgba(42,42,42,1) 0%, rgba(98,99,106,1) 100%)' }}>
-      {!state.isViewAddFile && <STLViewer {...state} />}
-      {state.isViewAddFile && <File getBufferGeometry={getBufferGeometry} />}
-
-      {!state.isViewAddFile && (
-        <Button
-          className="position-absolute"
-          variant="outline-light"
-          style={{ bottom: 0, left: 0, fontSize: '16px' }}
-          onClick={() => setState(prevState => ({ ...prevState, ...initialState }))}
-        >
-          Очистить
-        </Button>
-      )}
-    </div>
-  );
+  return model ? <Viewer model={model} texts={texts} onReset={reset} /> : <FilePicker texts={texts} onLoad={setModel} />;
 }
+
+App.propTypes = {
+  texts: PropTypes.objectOf(PropTypes.string).isRequired,
+};
 
 export default App;

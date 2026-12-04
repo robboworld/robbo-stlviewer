@@ -1,13 +1,32 @@
+/**
+ * Copyright (C) 2020-2026 Robbo <https://robbo.ru>
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Part of the Robbo STL viewer XBlock. See NOTICE at repository root.
+ *
+ * Entry point. The XBlock runtime calls window.StlViewerXBlock(runtime, element, args)
+ * for every block on the page; each block gets its own React root.
+ */
 import React, { StrictMode } from 'react';
 import { render } from 'react-dom';
 import App from './App';
+import withDefaults from './texts';
 
-import 'bootstrap/dist/css/bootstrap.min.css';
 import './index.css';
 
-render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-  document.getElementById('robbo-stl-app'),
-);
+function mount(root, texts) {
+  render(
+    <StrictMode>
+      <App texts={withDefaults(texts)} />
+    </StrictMode>,
+    root,
+  );
+}
+
+window.StlViewerXBlock = function StlViewerXBlock(runtime, element, args) {
+  const block = element && element.jquery ? element[0] : element;
+  const root = block && block.querySelector('.robbo-stl');
+  if (root) mount(root, args && args.texts);
+};
+
+const devRoot = document.querySelector('#robbo-stl-dev .robbo-stl');
+if (devRoot) mount(devRoot);

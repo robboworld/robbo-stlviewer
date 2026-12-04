@@ -1,80 +1,89 @@
-"""TO-DO: Write a description of what this XBlock is."""
+# Copyright (C) 2020-2026 Robbo <https://robbo.ru>
+# SPDX-License-Identifier: AGPL-3.0-only
+# Part of the Robbo STL viewer XBlock. See NOTICE at repository root.
+"""
+STL viewer XBlock.
 
-import pkg_resources
+The learner opens a 3D model in STL format from their own computer and turns it
+on the course page. The file stays in the learner's browser: the block stores
+nothing but its name, and the course team never sees the model.
+
+The learner view is a prebuilt React bundle (react/student_view, built into
+public/ by scripts/build-frontend.sh). The Studio editor is the standard
+settings form of StudioEditableXBlockMixin.
+"""
+
 from web_fragments.fragment import Fragment
 from xblock.core import XBlock
-from xblock.fields import String, Scope
+from xblock.fields import Scope, String
+from xblock.utils.studio_editable import StudioEditableXBlockMixin
 
 
-class StlViewerXBlock(XBlock):
+def _(text):
+    """Mark a string for translation; it is translated when rendered."""
+    return text
+
+
+# Context of the learner view strings in the translation catalog, so short
+# words like «Color» or «Settings» do not clash with the same msgid elsewhere.
+TEXTS_CONTEXT = 'stl viewer'
+
+# Learner view strings. Keys match react/student_view/src/texts.js.
+TEXTS = {
+    'dropTitle': 'Drop an STL file here or click to choose one',
+    'dropHint': 'The model opens only in your browser and is not uploaded to the course.',
+    'opening': 'Opening the model…',
+    'openError': 'Could not open this file. Choose a 3D model in STL format.',
+    'viewerLabel': '3D model. Drag to turn it, scroll to zoom.',
+    'settings': 'Settings',
+    'hideSettings': 'Hide settings',
+    'otherFile': 'Choose another file',
+    'light': 'Light',
+    'color': 'Color',
+    'glow': 'Glow',
+    'roughness': 'Roughness',
+    'metalness': 'Metalness',
+    'wireframe': 'Wireframe',
+}
+
+
+@XBlock.needs('i18n')
+class StlViewerXBlock(StudioEditableXBlockMixin, XBlock):
     """
-    TO-DO: document what your XBlock does.
+    Lets a learner open their own STL file and look at it in 3D.
     """
+
     display_name = String(
-        display_name="Display Name",
-        default="Robbo STLViewer",
-        scope=Scope.settings
+        display_name=_('Display Name'),
+        help=_('The name of this component in the course editor.'),
+        default=_('STL model viewer'),
+        scope=Scope.settings,
     )
 
-    def resource_string(self, path):
-        """Handy helper for getting resources from our kit."""
-        data = pkg_resources.resource_string(__name__, path)
-        return data.decode("utf8")
+    editable_fields = ('display_name',)
 
-    # TO-DO: change this view to display your data your own way.
+    def texts(self):
+        """Learner view strings in the current language."""
+        i18n = self.runtime.service(self, 'i18n')
+        return {key: i18n.pgettext(TEXTS_CONTEXT, text) for key, text in TEXTS.items()}
+
     def student_view(self, context=None):
         """
-        The primary view of the StlViewerXBlock, shown to students
-        when viewing courses.
+        The learner view; Studio shows it as the component preview too.
+
+        The bundle is served as a static file, not inlined: it is ~1 MB and the
+        browser caches it. With several blocks in a unit the runtime loads it once.
         """
-        html = self.resource_string("static/student_view/html/stl_viewer.html")
-        frag = Fragment(html.format(self=self))
-        frag.add_css(self.resource_string("static/student_view/css/2.11829350.chunk.css"))
-        frag.add_css(self.resource_string("static/student_view/css/main.20a699fe.chunk.css"))
-        frag.add_css(self.resource_string("static/student_view/css/stl_viewer.css"))
-        frag.add_javascript(self.resource_string("static/student_view/js/2.f59e92bd.chunk.js"))
-        frag.add_javascript(self.resource_string("static/student_view/js/main.5dc7a137.chunk.js"))
-        frag.add_javascript(self.resource_string("static/student_view/js/runtime-main.505f1a6e.js"))
-        frag.add_javascript(self.resource_string("static/student_view/js/stl_viewer.js"))
-        frag.initialize_js('StlViewerXBlock')
+        frag = Fragment('<div class="robbo-stl"></div>')
+        frag.add_css_url(self.runtime.local_resource_url(self, 'public/stl-viewer.css'))
+        frag.add_javascript_url(self.runtime.local_resource_url(self, 'public/stl-viewer.js'))
+        frag.initialize_js('StlViewerXBlock', {'texts': self.texts()})
         return frag
 
-    def studio_view(self, context=None):
-        """
-        The primary view of the TestXBlock, shown to students
-        when viewing courses.
-        """
-        html = self.resource_string("static/studio_view/html/index.html")
-        frag = Fragment(html.format(self=self))
-        frag.add_css(self.resource_string("static/studio_view/css/2.11829350.chunk.css"))
-        frag.add_css(self.resource_string("static/studio_view/css/main.fced7761.chunk.css"))
-        frag.add_css(self.resource_string("static/studio_view/css/index.css"))
-        frag.add_javascript(self.resource_string("static/studio_view/js/2.ca65bfc3.chunk.js"))
-        frag.add_javascript(self.resource_string("static/studio_view/js/main.06cfa716.chunk.js"))
-        frag.add_javascript(self.resource_string("static/studio_view/js/runtime-main.aff37787.js"))
-        frag.add_javascript(self.resource_string("static/studio_view/js/index.js"))
-        frag.initialize_js('RobboSTLViewerXBlockStudio')
-        return frag
-
-    @XBlock.json_handler
-    def update_component_name(self, data, suffix=''):
-        self.display_name = data['displayName']
-        return {"data": "ok"}
-
-    # TO-DO: change this to create the scenarios you'd like to see in the
-    # workbench while developing your XBlock.
     @staticmethod
     def workbench_scenarios():
-        """A canned scenario for display in the workbench."""
+        """Scenarios for the XBlock workbench."""
         return [
-            ("StlViewerXBlock",
-             """<stl_viewer/>
-             """),
-            ("Multiple StlViewerXBlock",
-             """<vertical_demo>
-                <stl_viewer/>
-                <stl_viewer/>
-                <stl_viewer/>
-                </vertical_demo>
-             """),
+            ('StlViewerXBlock', '<stl_viewer/>'),
+            ('Multiple StlViewerXBlock', '<vertical_demo><stl_viewer/><stl_viewer/></vertical_demo>'),
         ]
