@@ -20,7 +20,7 @@ def package_data(pkg, roots):
 
 setup(
     name='stl_viewer-xblock',
-    version='0.2.1',
+    version='0.3.0',
     description='Robbo XBlock: the learner opens their own STL file and turns the 3D model on the course page',
     license='AGPL-3.0-only',
     url='https://robbo.ru',

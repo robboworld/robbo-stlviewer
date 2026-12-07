@@ -6,15 +6,14 @@
  * Drop zone: the file never leaves the browser. It is parsed once here to check
  * that it is a usable STL and to measure it, then handed to the viewer as a blob: URL.
  */
-import React, { useCallback, useState } from 'react';
-import PropTypes from 'prop-types';
+import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Vector3 } from 'three';
-import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 
 const isStl = file => /\.stl$/i.test(file.name);
 
-function FilePicker({ texts, onLoad }) {
+export default function FilePicker({ texts, onLoad }) {
   const [state, setState] = useState('idle'); // idle | opening | error
 
   const onDrop = useCallback(
@@ -72,10 +71,3 @@ function FilePicker({ texts, onLoad }) {
     </div>
   );
 }
-
-FilePicker.propTypes = {
-  texts: PropTypes.objectOf(PropTypes.string).isRequired,
-  onLoad: PropTypes.func.isRequired,
-};
-
-export default FilePicker;

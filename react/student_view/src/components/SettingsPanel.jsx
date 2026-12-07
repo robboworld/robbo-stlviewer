@@ -7,8 +7,7 @@
  * (two viewers on one page showed each other's settings) and whose panel was
  * position: fixed to the browser window.
  */
-import React from 'react';
-import PropTypes from 'prop-types';
+import { useId } from 'react';
 
 export const DEFAULT_SETTINGS = {
   light: 0.2,
@@ -19,10 +18,8 @@ export const DEFAULT_SETTINGS = {
   wireframe: false,
 };
 
-let lastId = 0;
-
-function SettingsPanel({ texts, settings, onChange }) {
-  const [prefix] = React.useState(() => `robbo-stl-${(lastId += 1)}`);
+export default function SettingsPanel({ texts, settings, onChange }) {
+  const prefix = useId();
   const set = (key, value) => onChange({ ...settings, [key]: value });
 
   const range = key => (
@@ -62,18 +59,3 @@ function SettingsPanel({ texts, settings, onChange }) {
     </form>
   );
 }
-
-SettingsPanel.propTypes = {
-  texts: PropTypes.objectOf(PropTypes.string).isRequired,
-  settings: PropTypes.shape({
-    light: PropTypes.number,
-    color: PropTypes.string,
-    glow: PropTypes.string,
-    roughness: PropTypes.number,
-    metalness: PropTypes.number,
-    wireframe: PropTypes.bool,
-  }).isRequired,
-  onChange: PropTypes.func.isRequired,
-};
-
-export default SettingsPanel;

@@ -6,19 +6,18 @@
  * Entry point. The XBlock runtime calls window.StlViewerXBlock(runtime, element, args)
  * for every block on the page; each block gets its own React root.
  */
-import React, { StrictMode } from 'react';
-import { render } from 'react-dom';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
 import App from './App';
 import withDefaults from './texts';
 
 import './index.css';
 
 function mount(root, texts) {
-  render(
+  createRoot(root).render(
     <StrictMode>
       <App texts={withDefaults(texts)} />
     </StrictMode>,
-    root,
   );
 }
 

@@ -5,4 +5,4 @@
 
 from .stl_viewer import StlViewerXBlock
 
-__version__ = '0.2.1'
+__version__ = '0.3.0'

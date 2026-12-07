@@ -7,15 +7,14 @@
  * (mouse, pen or finger) to uncover the part of the model they look at, as with
  * the react-three-gui panel of the Koa version; it never leaves the stage.
  */
-import React, { useCallback, useEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
+import { useCallback, useEffect, useRef } from 'react';
 
 // Same as --robbo-stl-gap in index.css: the distance kept from the stage edges.
 const GAP = 12;
 
 const within = (value, min, max) => Math.max(min, Math.min(value, max));
 
-function FloatingPanel({ title, stageRef, stageWidth, offset, onMove, children }) {
+export default function FloatingPanel({ title, stageRef, stageWidth, offset, onMove, children }) {
   const panelRef = useRef(null);
   const drag = useRef(null);
   const offsetRef = useRef(offset);
@@ -78,14 +77,3 @@ function FloatingPanel({ title, stageRef, stageWidth, offset, onMove, children }
     </div>
   );
 }
-
-FloatingPanel.propTypes = {
-  title: PropTypes.string.isRequired,
-  stageRef: PropTypes.shape({ current: PropTypes.object }).isRequired,
-  stageWidth: PropTypes.number.isRequired,
-  offset: PropTypes.shape({ x: PropTypes.number, y: PropTypes.number }).isRequired,
-  onMove: PropTypes.func.isRequired,
-  children: PropTypes.node.isRequired,
-};
-
-export default FloatingPanel;

@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * Part of the Robbo STL viewer XBlock. See NOTICE at repository root.
  */
-import React, { Suspense, useEffect, useRef, useState } from 'react';
-import PropTypes from 'prop-types';
-import { Canvas } from 'react-three-fiber';
-import { OrbitControls } from 'drei';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { Canvas } from '@react-three/fiber';
+import Controls from './Controls';
 import Model from './Model';
 import Lights from './Lights';
 import FloatingPanel from './FloatingPanel';
@@ -30,7 +29,7 @@ function useWidth(ref) {
   return width;
 }
 
-function Viewer({ model, texts, onReset }) {
+export default function Viewer({ model, texts, onReset }) {
   const stageRef = useRef(null);
   const stageWidth = useWidth(stageRef);
   const floating = stageWidth >= FLOAT_MIN_WIDTH;
@@ -47,12 +46,13 @@ function Viewer({ model, texts, onReset }) {
     <>
       <div className="robbo-stl__stage" ref={stageRef}>
         <div className="robbo-stl__canvas" role="img" aria-label={texts.viewerLabel}>
-          <Canvas camera={camera}>
+          {/* flat + linear: colours and shading as in the Koa version (no tone mapping, no sRGB conversion). */}
+          <Canvas camera={camera} flat linear>
             <Lights intensity={settings.light} />
             <Suspense fallback={null}>
               <Model url={model.url} settings={settings} />
             </Suspense>
-            <OrbitControls enablePan={false} />
+            <Controls />
           </Canvas>
         </div>
         <div className="robbo-stl__toolbar">
@@ -73,11 +73,3 @@ function Viewer({ model, texts, onReset }) {
     </>
   );
 }
-
-Viewer.propTypes = {
-  model: PropTypes.shape({ url: PropTypes.string.isRequired, size: PropTypes.number.isRequired }).isRequired,
-  texts: PropTypes.objectOf(PropTypes.string).isRequired,
-  onReset: PropTypes.func.isRequired,
-};
-
-export default Viewer;

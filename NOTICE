@@ -10,10 +10,10 @@ Licensed under the GNU Affero General Public License v3.0-only. See the LICENSE
 file in this directory for the full license text.
 
 The learner view bundles third-party libraries under their own permissive
-licenses (React, three.js, react-three-fiber, drei, react-dropzone and their
-dependencies; MIT and Zlib). The notices that ship with the bundle are in
-stl_viewer/public/stl-viewer.js.LICENSE.txt; the full list is in
-react/student_view/package-lock.json.
+licenses (React, three.js, react-three-fiber, react-dropzone and their
+dependencies; all MIT). Their license texts ship with the bundle in
+stl_viewer/public/stl-viewer.licenses.md (written by the Vite build); exact
+versions are in react/student_view/package-lock.json.
 
 For corresponding source matching a deployed Robbo learning instance, see the
 offer published with that service (for example https://skill.robbo.ru).
